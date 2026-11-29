@@ -36,7 +36,7 @@ struct DotsAndBoxesTests {
 
     // MARK: Board
 
-    @Test(arguments: [(3, 24), (4, 40), (6, 84)])
+    @Test(arguments: [(3, 24), (4, 40), (6, 84), (7, 112)])
     func lineCounts(size: Int, lines: Int) {
         let game = D.Game(rows: size, cols: size)
         #expect(game.edgeCount == lines)
@@ -356,17 +356,29 @@ struct DotsAndBoxesTests {
         #expect(mediumWins >= 15)
     }
 
-    @Test func hardMovesAreQuickOnTheBigBoard() {
-        var game = D.Game(rows: 6, cols: 6)
-        var rng = SeededRandom(seed: 5)
-        var slowest: Duration = .zero
+    @Test(arguments: [6, 7])
+    func hardMovesAreQuickOnTheBigBoards(size: Int) {
         let clock = ContinuousClock()
-        while !game.isOver {
-            let start = clock.now
-            let line = D.AI.chooseMove(for: game, level: .hard, rng: &rng)!
-            slowest = max(slowest, clock.now - start)
-            game.play(line)
+        var slowest: Duration = .zero
+        for seed in UInt64(5)...UInt64(size == 7 ? 7 : 5) {
+            var game = D.Game(rows: size, cols: size)
+            var rng = SeededRandom(seed: seed)
+            while !game.isOver {
+                let start = clock.now
+                let line = D.AI.chooseMove(for: game, level: .hard, rng: &rng)!
+                slowest = max(slowest, clock.now - start)
+                game.play(line)
+            }
         }
-        #expect(slowest < .seconds(1.5), "slowest Hard move took \(slowest)")
+        #expect(slowest < .seconds(1.5), "slowest Hard move on \(size)×\(size) took \(slowest)")
+    }
+
+    /// 49 boxes: every level finishes a 7×7 game, and it can't end in a tie.
+    @Test(arguments: D.Level.allCases)
+    func fullGamesOnTheMarathonBoard(level: D.Level) {
+        let final = playOut(D.Game(rows: 7, cols: 7), one: level, two: level, seed: 7)
+        #expect(final.isOver)
+        #expect(final.score(.one) + final.score(.two) == 49)
+        #expect(final.winner != nil)
     }
 }

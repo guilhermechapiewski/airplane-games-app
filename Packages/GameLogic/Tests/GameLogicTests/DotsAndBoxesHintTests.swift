@@ -13,7 +13,7 @@ struct DotsAndBoxesHintTests {
         return D.Game(rows: 2, cols: 3, drawn: lines)
     }
 
-    @Test(arguments: [3, 4, 6])
+    @Test(arguments: [3, 4, 6, 7])
     func takesAFreeBox(size: Int) throws {
         let game = D.Game(rows: size, cols: size, drawn: [.h(0, 0), .h(1, 0), .v(0, 0)])
         for seed in UInt64(1)...5 {
@@ -24,7 +24,7 @@ struct DotsAndBoxesHintTests {
         }
     }
 
-    @Test(arguments: [3, 4, 6])
+    @Test(arguments: [3, 4, 6, 7])
     func prefersSafeLines(size: Int) throws {
         for seed in UInt64(1)...10 {
             var game = D.Game(rows: size, cols: size)
@@ -72,5 +72,20 @@ struct DotsAndBoxesHintTests {
         var game = D.Game(rows: 1, cols: 1)
         for line in game.allLines { game.play(line) }
         #expect(D.AI.hint(for: game, seed: 1) == nil)
+    }
+
+    @Test func hintsAreQuickOnTheMarathonBoard() throws {
+        var game = D.Game(rows: 7, cols: 7)
+        var rng = SeededRandom(seed: 3)
+        let clock = ContinuousClock()
+        var slowest: Duration = .zero
+        while !game.isOver {
+            let start = clock.now
+            let hint = try #require(D.AI.hint(for: game, seed: 3))
+            slowest = max(slowest, clock.now - start)
+            #expect(game.availableLines.contains(hint.line))
+            game.play(D.AI.chooseMove(for: game, level: .medium, rng: &rng)!)
+        }
+        #expect(slowest < .seconds(1.5), "slowest hint took \(slowest)")
     }
 }
