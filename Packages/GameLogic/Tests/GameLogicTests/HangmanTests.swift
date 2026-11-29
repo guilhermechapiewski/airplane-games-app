@@ -6,6 +6,41 @@ import Testing
 struct HangmanTests {
     typealias H = Hangman
 
+    // MARK: Pass & Play match
+
+    @Test func newMatchStartsEvenWithPlayerOneSetting() {
+        let m = H.Match()
+        #expect(m.points(.one) == 0 && m.points(.two) == 0)
+        #expect(m.setter == .one && m.guesser == .two)
+        #expect(m.rounds == 0)
+    }
+
+    @Test func solvingScoresForTheGuesserAndSwapsRoles() {
+        var m = H.Match()
+        m.finishRound(guesserWon: true)
+        #expect(m.points(.two) == 1 && m.points(.one) == 0)
+        #expect(m.setter == .two && m.guesser == .one)
+        #expect(m.rounds == 1)
+    }
+
+    @Test func aPoppedBalloonScoresForTheSetterAndSwapsRoles() {
+        var m = H.Match()
+        m.finishRound(guesserWon: false)
+        #expect(m.points(.one) == 1 && m.points(.two) == 0)
+        #expect(m.setter == .two)
+    }
+
+    @Test func rolesAlternateEveryRound() throws {
+        var m = H.Match()
+        m.finishRound(guesserWon: true)   // P2 solves
+        m.finishRound(guesserWon: true)   // P1 solves
+        m.finishRound(guesserWon: false)  // P2 fails: setter P1 scores
+        #expect(m.points(.one) == 2 && m.points(.two) == 1)
+        #expect(m.setter == .two && m.rounds == 3)
+        let data = try JSONEncoder().encode(m)
+        #expect(try JSONDecoder().decode(H.Match.self, from: data) == m)
+    }
+
     @Test func normalizesInput() {
         #expect(H.normalize("  Ice   Cream ") == "ice cream")
         #expect(H.normalize("Café") == "cafe")
