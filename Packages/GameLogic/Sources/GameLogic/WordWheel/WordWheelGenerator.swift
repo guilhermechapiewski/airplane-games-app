@@ -120,7 +120,8 @@ extension WordWheel {
     public static let maxPointsRange = Size.regular.maxPointsRange
 
     /// Builds a wheel around a pangram: picks a letter set of the size's letter count and a center
-    /// whose answer count and total points are in range. Deterministic for a given generator state and dictionary.
+    /// whose answer count and total points are in range. Deterministic for a given generator state
+    /// and dictionary.
     public static func generate<R: RandomNumberGenerator>(size: Size = .regular, using rng: inout R,
                                                           dictionary: Dictionary = .bundled) -> Puzzle {
         let sets = dictionary.pangramMasks(letters: size.letterCount)
