@@ -145,7 +145,7 @@ screenshots, so check them rather than retyping them.
    ```
    New:
    • Dots and Boxes has a bigger 7×7 Marathon board.
-   • Word Wheel has a Big Wheel option, with many more words to find.
+   • Word Wheel has a Big Wheel option: eight letters and many more words to find.
    • Hangman's Pass & Play keeps a running score between two players.
 
    Fixes and polish:
@@ -172,7 +172,7 @@ screenshots, so check them rather than retyping them.
    • Chess: play the computer at five levels, or a friend on the same device
    • Dots and Boxes: close the most boxes, against the computer or a friend
    • Word Guess: find the five-letter word in six tries, alone or with a friend
-   • Word Wheel: make words from seven letters around a center letter
+   • Word Wheel: make words from seven letters around a center letter, or eight on a Big wheel
    • Nonograms: 44 original picture puzzles, all solvable by logic, with hints that explain why
    • Word Search: 15 themes in three sizes
    • Snake: four speeds from slow to fast, three board sizes, walls or wrap-around
