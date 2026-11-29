@@ -70,11 +70,24 @@ final class HangmanUITests: XCTestCase {
         startPassAndPlay(app)
         XCTAssertTrue(app.staticTexts["secretTitle"].waitForExistence(timeout: 3))
         XCTAssertEqual(app.staticTexts["secretTitle"].label, "Player 1, choose a secret")
-        XCTAssertEqual(score(app, "one"), "0 points, setting")
-        XCTAssertEqual(score(app, "two"), "0 points, guessing")
+        // Whoever holds the phone is the active card: the setter while choosing the word...
+        XCTAssertEqual(score(app, "one"), "0 points, choosing a word, active")
+        XCTAssertEqual(score(app, "two"), "0 points, waiting")
+        let field = app.secureTextFields["secretField"]
+        field.tap()
+        field.typeText("ice-cream")
+        app.buttons["lockSecret"].tap()
+        // ...then the guesser, once the phone is passed.
+        XCTAssertTrue(app.buttons["startGuessing"].waitForExistence(timeout: 3))
+        XCTAssertEqual(score(app, "one"), "0 points, word chosen")
+        XCTAssertEqual(score(app, "two"), "0 points, your turn, active")
+        app.buttons["startGuessing"].tap()
+        XCTAssertEqual(score(app, "one"), "0 points, watching")
+        XCTAssertEqual(score(app, "two"), "0 points, guessing, active")
+        for ch in Set("icecream") { app.buttons["key.\(ch)"].tap() }
+        XCTAssertTrue(app.buttons["playAgain"].waitForExistence(timeout: 5))
 
-        // Player 2 solves Player 1's word: a point for Player 2, once.
-        setAndSolve(app, "ice-cream")
+        // Player 2 solved Player 1's word: a point for Player 2, once.
         XCTAssertEqual(score(app, "two"), "1 point, sets next")
         XCTAssertEqual(score(app, "one"), "0 points, guesses next")
         app.buttons["View Board"].tap()
@@ -86,8 +99,8 @@ final class HangmanUITests: XCTestCase {
         app.buttons["playAgain"].tap()
         XCTAssertTrue(app.staticTexts["secretTitle"].waitForExistence(timeout: 3))
         XCTAssertEqual(app.staticTexts["secretTitle"].label, "Player 2, choose a secret")
-        XCTAssertEqual(score(app, "one"), "0 points, guessing")
-        XCTAssertEqual(score(app, "two"), "1 point, setting")
+        XCTAssertEqual(score(app, "one"), "0 points, waiting")
+        XCTAssertEqual(score(app, "two"), "1 point, choosing a word, active")
 
         // Player 1 solves Player 2's word: 1–1. Quitting on the result card keeps the match: it
         // comes back on the finished round, and New Word is Player 1's turn to set.
@@ -107,7 +120,7 @@ final class HangmanUITests: XCTestCase {
         startPassAndPlay(app)
         XCTAssertTrue(app.staticTexts["secretTitle"].waitForExistence(timeout: 3))
         XCTAssertEqual(app.staticTexts["secretTitle"].label, "Player 1, choose a secret")
-        XCTAssertEqual(score(app, "two"), "0 points, guessing")
+        XCTAssertEqual(score(app, "two"), "0 points, waiting")
     }
 
     /// A match between rounds is a game in progress: the home screen lists it, and discarding it

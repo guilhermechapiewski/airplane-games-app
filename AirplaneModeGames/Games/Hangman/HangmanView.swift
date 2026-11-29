@@ -180,10 +180,17 @@ struct HangmanView: View {
 
     @ViewBuilder private var scoreboard: some View {
         if model.mode == .friend, let match = model.match {
-            HangmanScoreboard(match: match, compact: model.phase == .playing && !isRegular,
-                              betweenRounds: model.phase == .playing && model.state.isOver)
+            HangmanScoreboard(match: match, stage: scoreboardStage, compact: model.phase == .playing && !isRegular)
                 .frame(maxWidth: isRegular ? 780 : 560)
                 .padding(.top, 4)
+        }
+    }
+
+    private var scoreboardStage: HangmanScoreboard.Stage {
+        switch model.phase {
+        case .secret: .choosing
+        case .handoff: .handoff
+        case .playing: model.state.isOver ? .betweenRounds : .guessing
         }
     }
 
