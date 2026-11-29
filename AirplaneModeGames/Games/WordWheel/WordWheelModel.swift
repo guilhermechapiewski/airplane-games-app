@@ -89,6 +89,9 @@ final class WordWheelModel {
 
     func points(toReach rank: Logic.Rank) -> Int { puzzle?.threshold(rank) ?? 0 }
 
+    /// Degrees between neighboring ring slots (60° for six letters, about 51° for seven).
+    static func slotAngle(_ ringCount: Int) -> Double { 360 / Double(max(ringCount, 1)) }
+
     // MARK: Lifecycle
 
     /// Builds the first wheel and warms the word list, off the main actor. Call from the view.
@@ -145,10 +148,11 @@ final class WordWheelModel {
         var rng = SystemRandomNumberGenerator()
         s.shuffle(using: &rng)
         state = s
+        let n = s.ring.count, step = Self.slotAngle(n)
         for (newIndex, letter) in s.ring.enumerated() {
             let oldIndex = before.firstIndex(of: letter) ?? newIndex
-            let steps = ((newIndex - oldIndex) % 6 + 6) % 6
-            ringAngles[letter, default: Double(oldIndex) * 60] += Double(steps == 0 ? 6 : steps) * 60
+            let steps = ((newIndex - oldIndex) % n + n) % n
+            ringAngles[letter, default: Double(oldIndex) * step] += Double(steps == 0 ? n : steps) * step
         }
         Feedback.play(.flip)
         persist()
@@ -326,7 +330,8 @@ final class WordWheelModel {
 
     private func adopt(_ newState: Logic.State) {
         state = newState
-        ringAngles = Dictionary(uniqueKeysWithValues: newState.ring.enumerated().map { ($1, Double($0) * 60) })
+        let step = Self.slotAngle(newState.ring.count)
+        ringAngles = Dictionary(uniqueKeysWithValues: newState.ring.enumerated().map { ($1, Double($0) * step) })
         message = nil
         lastFound = nil
         showResult = false

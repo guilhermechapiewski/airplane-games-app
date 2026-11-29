@@ -146,9 +146,16 @@ final class WordWheelUITests: XCTestCase {
         return "\(center.exists ? center.label : "?") \(answerCount(app))"
     }
 
-    /// Waits until a different wheel with at least 70 answers (a Big one) is showing.
+    /// Letters on the ring (the center not included).
+    private func ringCount(_ app: XCUIApplication) -> Int {
+        app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'letter.' AND identifier != 'letter.center'")).count
+    }
+
+    /// Waits until a different Big wheel is showing: seven ring letters and at least 80 answers.
     private func waitForNewBigWheel(_ app: XCUIApplication, after before: String) {
-        let big = NSPredicate { _, _ in self.wheelID(app) != before && self.answerCount(app) >= 70 }
+        let big = NSPredicate { _, _ in
+            self.wheelID(app) != before && self.answerCount(app) >= 80 && self.ringCount(app) == 7
+        }
         XCTAssertEqual(XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: big, object: nil)], timeout: 10),
                        .completed, "expected a new Big wheel, have \(wheelID(app))")
     }

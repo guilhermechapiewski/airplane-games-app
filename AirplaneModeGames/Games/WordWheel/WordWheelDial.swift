@@ -15,7 +15,8 @@ enum WordWheelPalette {
     static let gold = Color(light: Color(hex: 0xB07A00), dark: Color(hex: 0xFFCF5C))
 }
 
-/// The letter wheel: a round dial with the required letter on the hub and six letters on the rim,
+/// The letter wheel: a round dial with the required letter on the hub and six letters (seven on a
+/// Big wheel) on the rim,
 /// joined by spokes. Tapping a letter types it; Shuffle spins the rim letters to new places.
 struct WordWheelDial: View {
     let model: WordWheelModel
@@ -29,13 +30,15 @@ struct WordWheelDial: View {
     var body: some View {
         GeometryReader { geo in
             let side = min(geo.size.width, geo.size.height)
-            let tile = side * 0.235
+            // Seven rim letters need slightly smaller tiles to keep a gap between neighbors.
+            let tile = side * (ring.count > 6 ? 0.215 : 0.235)
             let hub = side * 0.29
             let radius = side * 0.5 - tile * 0.5 - side * 0.035
             ZStack {
                 face(side: side, radius: radius, hub: hub)
                 ForEach(ring, id: \.self) { letter in
-                    let angle = model.ringAngles[letter] ?? Double(ring.firstIndex(of: letter) ?? 0) * 60
+                    let angle = model.ringAngles[letter]
+                        ?? Double(ring.firstIndex(of: letter) ?? 0) * WordWheelModel.slotAngle(ring.count)
                     LetterTile(letter: letter, isCenter: false, size: tile,
                                pulse: model.tapTokens[letter] ?? 0, enabled: model.canPlay,
                                reduceMotion: reduceMotion, differentiateWithoutColor: differentiateWithoutColor) {
@@ -79,8 +82,8 @@ struct WordWheelDial: View {
             // Spokes from the hub to each rim slot.
             Path { p in
                 let c = CGPoint(x: side / 2, y: side / 2)
-                for i in 0..<6 {
-                    let a = Double(i) * .pi / 3
+                for i in 0..<ring.count {
+                    let a = Double(i) * 2 * .pi / Double(ring.count)
                     p.move(to: CGPoint(x: c.x + sin(a) * hub * 0.5, y: c.y - cos(a) * hub * 0.5))
                     p.addLine(to: CGPoint(x: c.x + sin(a) * radius, y: c.y - cos(a) * radius))
                 }

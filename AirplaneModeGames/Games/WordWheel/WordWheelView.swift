@@ -258,7 +258,7 @@ struct WordWheelView: View {
     }
 
     static let rules = HowToPlay(
-        summary: "Spell as many words as you can with the wheel's seven letters.",
+        summary: "Spell as many words as you can with the wheel's letters.",
         sections: [
             .init(title: "Making words", symbol: "circle.circle", points: [
                 "Tap letters (or type on a keyboard), then Enter.",
@@ -267,7 +267,7 @@ struct WordWheelView: View {
             ]),
             .init(title: "Points", symbol: "star", points: [
                 "A 4-letter word is worth 1 point; longer words score 1 point per letter.",
-                "Every wheel has at least one pangram, a word that uses all seven letters: +7 bonus.",
+                "Every wheel has at least one pangram, a word that uses all of its letters: +7 bonus.",
                 "Rarer words that aren't on the wheel's list still score, as bonus words.",
             ]),
             .init(title: "Ranks", symbol: "chart.bar.fill", points: [
@@ -276,7 +276,7 @@ struct WordWheelView: View {
                 "Tap Finish (the flag) to end a wheel and see the words you missed.",
             ]),
             .init(title: "Big wheels", symbol: "circle.hexagongrid", points: [
-                "Want more words? Choose Big Wheel from New Game in the menu: same rules, about twice as many words to find.",
+                "Want more words? Choose Big Wheel from New Game in the menu: eight letters instead of seven, and far more words to find.",
                 "New Wheel keeps the size you're playing, and Statistics keeps Regular and Big wheels apart.",
             ]),
             .init(title: "Hint", symbol: "lightbulb", points: [
