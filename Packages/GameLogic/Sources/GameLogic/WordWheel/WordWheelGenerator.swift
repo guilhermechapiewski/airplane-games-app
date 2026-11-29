@@ -73,13 +73,42 @@ extension WordWheel {
 
     // MARK: Generator
 
-    /// What makes a good wheel: enough familiar answers to feel rich, not so many it's a slog.
-    public static let answerRange = 20...60
-    public static let maxPointsRange = 50...300
+    /// How many words a wheel holds. A Big wheel is the same game with a richer letter set.
+    public enum Size: String, Codable, CaseIterable, Identifiable, Sendable {
+        case regular, big
+
+        public var id: Self { self }
+
+        public var title: String {
+            switch self {
+            case .regular: "Regular Wheel"
+            case .big: "Big Wheel"
+            }
+        }
+
+        /// Familiar answers a wheel of this size expects.
+        public var answerRange: ClosedRange<Int> {
+            switch self {
+            case .regular: 20...60   // enough to feel rich, not so many it's a slog
+            case .big: 70...150      // about 2½× as many (median 88 vs 36)
+            }
+        }
+
+        /// Total points of all its answers.
+        public var maxPointsRange: ClosedRange<Int> {
+            switch self {
+            case .regular: 50...300
+            case .big: 250...800
+            }
+        }
+    }
+
+    public static let answerRange = Size.regular.answerRange
+    public static let maxPointsRange = Size.regular.maxPointsRange
 
     /// Builds a wheel around a pangram: picks a 7-letter set and a center whose answer count and
     /// total points are in range. Deterministic for a given generator state and dictionary.
-    public static func generate<R: RandomNumberGenerator>(using rng: inout R,
+    public static func generate<R: RandomNumberGenerator>(size: Size = .regular, using rng: inout R,
                                                           dictionary: Dictionary = .bundled) -> Puzzle {
         let sets = dictionary.pangramMasks
         guard !sets.isEmpty else { return fallback }
@@ -89,7 +118,8 @@ extension WordWheel {
             for center in letters(of: set).shuffled(using: &rng) {
                 let answers = dictionary.answers(letters: set, center: center)
                 let puzzle = Puzzle(center: center, outer: letters(of: set).filter { $0 != center }, answers: answers)
-                let distance = Self.distance(answers.count, answerRange) + Self.distance(puzzle.maxPoints, maxPointsRange)
+                let distance = Self.distance(answers.count, size.answerRange)
+                    + Self.distance(puzzle.maxPoints, size.maxPointsRange)
                 if distance == 0 { return puzzle }
                 if best.map({ distance < $0.distance }) ?? true { best = (puzzle, distance) }
             }

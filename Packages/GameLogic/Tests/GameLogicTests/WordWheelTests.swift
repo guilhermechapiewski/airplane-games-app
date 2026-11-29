@@ -186,10 +186,10 @@ struct WordWheelTests {
 
     // MARK: Generator
 
-    private func checkGenerated(_ p: W.Puzzle, dictionary: W.Dictionary) {
+    private func checkGenerated(_ p: W.Puzzle, size: W.Size = .regular, dictionary: W.Dictionary) {
         #expect(!p.pangrams.isEmpty, "no pangram: \(p.center) \(p.outer)")
-        #expect(W.answerRange.contains(p.answers.count), "\(p.answers.count) answers")
-        #expect(W.maxPointsRange.contains(p.maxPoints), "\(p.maxPoints) points")
+        #expect(size.answerRange.contains(p.answers.count), "\(size): \(p.answers.count) answers")
+        #expect(size.maxPointsRange.contains(p.maxPoints), "\(size): \(p.maxPoints) points")
         #expect(p.outer.count == 6 && p.letters.count == 7 && !p.letters.contains("s"))
         let blocked = WordLists.blocklist
         for w in p.answers {
@@ -210,26 +210,49 @@ struct WordWheelTests {
         #expect(W.generate(using: &c) != W.generate(using: &d))
     }
 
-    @Test func generatedWheelsAreGood() {
+    @Test(arguments: W.Size.allCases)
+    func generatedWheelsAreGood(size: W.Size) {
         let dictionary = W.Dictionary.bundled
         var seen = Set<W.Puzzle>()
         for seed in UInt64(0)..<200 {
             var rng = SeededRandom(seed: seed)
-            let p = W.generate(using: &rng, dictionary: dictionary)
-            checkGenerated(p, dictionary: dictionary)
+            let p = W.generate(size: size, using: &rng, dictionary: dictionary)
+            checkGenerated(p, size: size, dictionary: dictionary)
             seen.insert(p)
         }
-        #expect(seen.count > 180)
+        #expect(seen.count > (size == .regular ? 180 : 150))
     }
 
-    @Test func generationIsFast() {
+    @Test(arguments: W.Size.allCases)
+    func generationIsFast(size: W.Size) {
         let dictionary = W.Dictionary.bundled
         let start = threadCPUTime()
         for seed in UInt64(0)..<50 {
             var rng = SeededRandom(seed: seed)
-            _ = W.generate(using: &rng, dictionary: dictionary)
+            _ = W.generate(size: size, using: &rng, dictionary: dictionary)
         }
         #expect((threadCPUTime() - start) / 50 < 0.1)
+    }
+
+    @Test func bigWheelsHaveAtLeastTwiceTheAnswers() {
+        let dictionary = W.Dictionary.bundled
+        func mean(_ size: W.Size) -> Double {
+            let counts = (UInt64(0)..<50).map { seed -> Int in
+                var rng = SeededRandom(seed: seed)
+                return W.generate(size: size, using: &rng, dictionary: dictionary).answers.count
+            }
+            return Double(counts.reduce(0, +)) / Double(counts.count)
+        }
+        #expect(mean(.big) >= 2 * mean(.regular))
+    }
+
+    @Test func defaultSizeIsRegularAndUnchanged() {
+        var a = SeededRandom(seed: 7)
+        var b = SeededRandom(seed: 7)
+        #expect(W.generate(using: &a) == W.generate(size: .regular, using: &b))
+        #expect(W.Size.regular.answerRange == 20...60 && W.Size.regular.maxPointsRange == 50...300)
+        #expect(W.Size.big.answerRange == 70...150 && W.Size.big.maxPointsRange == 250...800)
+        #expect(W.Size.regular.title == "Regular Wheel" && W.Size.big.title == "Big Wheel")
     }
 }
 
