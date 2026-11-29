@@ -1,0 +1,213 @@
+---
+title: Airplane Games · Offline games for iPhone and iPad
+main_class: home
+---
+<!-- Icons: simple drawings in the spirit of the app's game symbols. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-2048" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></symbol>
+    <symbol id="i-sudoku" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M7 2.5h10A4.5 4.5 0 0 1 21.5 7v10a4.5 4.5 0 0 1-4.5 4.5H7A4.5 4.5 0 0 1 2.5 17V7A4.5 4.5 0 0 1 7 2.5zM10 6.5l-.5 3H7.5v1.8h1.7l-.4 2.4H7v1.8h1.5l-.5 3h1.8l.5-3h2.4l-.5 3H14l.5-3h2v-1.8h-1.7l.4-2.4H17V9.5h-1.5l.5-3h-1.8l-.5 3h-2.4l.5-3zm1 4.8h2.4l-.4 2.4h-2.4z"/></symbol>
+    <symbol id="i-spade" viewBox="0 0 24 24"><path d="M12 2c-2.6 3.6-8 6.9-8 11a4.2 4.2 0 0 0 7.1 3.1L10 21h4l-1.1-4.9A4.2 4.2 0 0 0 20 13c0-4.1-5.4-7.4-8-11z"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21s-9-5.6-9-11.6A4.9 4.9 0 0 1 12 6.6a4.9 4.9 0 0 1 9 2.8C21 15.4 12 21 12 21z"/></symbol>
+    <symbol id="i-blocks" viewBox="0 0 24 24"><path d="M12 2.5l9 4.6-9 4.6-9-4.6z"/><path d="M3 11.6l9 4.6 9-4.6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><path d="M3 16.1l9 4.6 9-4.6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-tiles" viewBox="0 0 24 24"><rect x="8" y="2.5" width="8" height="2" rx="1"/><rect x="5.5" y="6" width="13" height="2.2" rx="1.1"/><rect x="3" y="9.8" width="18" height="11.7" rx="3"/></symbol>
+    <symbol id="i-tubes" viewBox="0 0 24 24"><path d="M4 3h7v1.5h-.8V17a2.7 2.7 0 0 1-5.4 0V4.5H4zM13 3h7v1.5h-.8V17a2.7 2.7 0 0 1-5.4 0V4.5H13z"/></symbol>
+    <symbol id="i-mine" viewBox="0 0 24 24"><rect x="4" y="2.5" width="2.4" height="19" rx="1.2"/><path d="M6.4 3.5H19l-3 4.5 3 4.5H6.4z"/></symbol>
+    <symbol id="i-crown" viewBox="0 0 24 24"><path d="M2.5 7.5l5 4.2L12 4l4.5 7.7 5-4.2-2 10.5h-15z"/><rect x="4.5" y="19.3" width="15" height="2.4" rx="1.2"/></symbol>
+    <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5" cy="5" r="2.3"/><circle cx="12" cy="5" r="2.3"/><circle cx="19" cy="5" r="2.3"/><circle cx="5" cy="12" r="2.3"/><circle cx="12" cy="12" r="2.3"/><circle cx="19" cy="12" r="2.3"/><circle cx="5" cy="19" r="2.3"/><circle cx="12" cy="19" r="2.3"/><circle cx="19" cy="19" r="2.3"/></symbol>
+    <symbol id="i-guess" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M5 3.5h14A2.5 2.5 0 0 1 21.5 6v12a2.5 2.5 0 0 1-2.5 2.5H5A2.5 2.5 0 0 1 2.5 18V6A2.5 2.5 0 0 1 5 3.5zM10.9 7l-3.6 10h2.2l.8-2.4h3.4l.8 2.4h2.2L13.1 7zm1.1 2.7l1.1 3.3h-2.2z"/></symbol>
+    <symbol id="i-wheel" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 1.8l8.8 5.1v10.2L12 22.2l-8.8-5.1V6.9zm0 6.2a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></symbol>
+    <symbol id="i-nono" viewBox="0 0 24 24"><rect x="3" y="3" width="5.3" height="5.3" rx="1.2"/><rect x="9.35" y="3" width="5.3" height="5.3" rx="1.2" opacity=".45"/><rect x="15.7" y="3" width="5.3" height="5.3" rx="1.2"/><rect x="3" y="9.35" width="5.3" height="5.3" rx="1.2" opacity=".45"/><rect x="9.35" y="9.35" width="5.3" height="5.3" rx="1.2"/><rect x="15.7" y="9.35" width="5.3" height="5.3" rx="1.2" opacity=".45"/><rect x="3" y="15.7" width="5.3" height="5.3" rx="1.2"/><rect x="9.35" y="15.7" width="5.3" height="5.3" rx="1.2"/><rect x="15.7" y="15.7" width="5.3" height="5.3" rx="1.2"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6" fill="none" stroke="#fff" stroke-width="3"/><path d="M14.6 14.6L20.5 20.5" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-snake" viewBox="0 0 24 24"><path d="M3.5 18.5c3.2 0 3.6-6 7-6s3.8 6 7 6c2.2 0 3-2.8 3-5.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20.5" cy="7" r="2.6"/></symbol>
+    <symbol id="i-abc" viewBox="0 0 24 24"><text x="12" y="17" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" font-weight="800" fill="#fff">abc</text></symbol>
+
+    <symbol id="f-plane" viewBox="0 0 24 24"><path d="M10.6 3.2a1.4 1.4 0 0 1 2.8 0V9l7.6 4.3v2.1l-7.6-2.3v4.6l2.4 1.8v1.7L12 20.3l-3.8.9v-1.7l2.4-1.8v-4.6L3 15.4v-2.1L10.6 9z"/></symbol>
+    <symbol id="f-noads" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M6 6l12 12" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="f-noaccount" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20.5c0-4.2 3.6-7 8-7s8 2.8 8 7z"/><path d="M3.5 3.5l17 17" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="f-notrack" viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="f-free" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4.5" rx="1.2"/><rect x="4.5" y="13.5" width="15" height="8" rx="1.2"/><path d="M12 8c-1.8-3.8-6.2-4.4-5.2-1.4C7.3 8 12 8 12 8zm0 0c1.8-3.8 6.2-4.4 5.2-1.4C16.7 8 12 8 12 8z" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="f-resume" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M10 8.2v7.6l6-3.8z" fill="var(--c2)"/></symbol>
+  </defs>
+</svg>
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="container hero-inner">
+    <div class="hero-copy">
+      <img class="hero-icon" src="images/app-icon.png" alt="The Airplane Games app icon: a sunset seen through an airplane window" width="112" height="112">
+      <h1 id="hero-title">Airplane Games</h1>
+      <p class="promise">Beautifully made games that never need Wi&#8209;Fi.</p>
+      <p class="lede">Puzzle, card, board, word and arcade games for long flights, train rides and anywhere without a connection.</p>
+      <a class="store-badge" href="https://apps.apple.com/app/id6838496554">
+        <img src="images/app-store-badge.svg" alt="Download on the App Store" width="162" height="54">
+      </a>
+      <p class="platforms">Free for iPhone and iPad.</p>
+      <ul class="hero-pills" aria-label="Highlights">
+        <li>No ads</li>
+        <li>No accounts</li>
+        <li>No tracking</li>
+        <li>No in-app purchases</li>
+      </ul>
+    </div>
+    <div class="hero-shot">
+      <img src="images/screens/01-home.jpg" alt="The app's home screen: every game on one page as a colorful card" width="600" height="1303">
+    </div>
+  </div>
+</section>
+
+<section class="section container" id="why" aria-labelledby="why-title">
+  <div class="section-head">
+    <h2 id="why-title">Made for the trip</h2>
+    <p>Switch on airplane mode and keep playing. There's nothing to sign in to, nothing to download later and nothing watching you play.</p>
+  </div>
+  <ul class="features">
+    <li class="feature">
+      <span class="feature-icon" style="--c1:#6EC6FF;--c2:#2F8FD8"><svg aria-hidden="true"><use href="#f-plane" fill="#fff"/></svg></span>
+      <h3>Works in airplane mode</h3>
+      <p>Every game, every time. Puzzles and word lists are built in, so nothing needs a connection.</p>
+    </li>
+    <li class="feature">
+      <span class="feature-icon" style="--c1:#FF6F61;--c2:#D6453A"><svg aria-hidden="true"><use href="#f-noads" fill="#fff"/></svg></span>
+      <h3>No ads</h3>
+      <p>No banners, no videos between levels, no pop-ups. Just the game.</p>
+    </li>
+    <li class="feature">
+      <span class="feature-icon" style="--c1:#A77BFF;--c2:#6A4BE0"><svg aria-hidden="true"><use href="#f-noaccount" fill="#fff"/></svg></span>
+      <h3>No accounts</h3>
+      <p>Open the app and tap a game. No sign-up, no login, no email.</p>
+    </li>
+    <li class="feature">
+      <span class="feature-icon" style="--c1:#2FBF71;--c2:#14845A"><svg aria-hidden="true"><use href="#f-notrack" fill="#fff"/></svg></span>
+      <h3>No tracking</h3>
+      <p>No analytics and no network access at all. Your games and statistics never leave your device.</p>
+    </li>
+    <li class="feature">
+      <span class="feature-icon" style="--c1:#FFB547;--c2:#FF7A45"><svg aria-hidden="true"><use href="#f-free" fill="#fff"/></svg></span>
+      <h3>Free, with nothing to unlock</h3>
+      <p>No in-app purchases and no subscriptions. The source code is open, too.</p>
+    </li>
+    <li class="feature">
+      <span class="feature-icon" style="--c1:#4FD8E8;--c2:#1A9FB8"><svg aria-hidden="true"><use href="#f-resume" fill="#fff"/></svg></span>
+      <h3>Pick up where you left off</h3>
+      <p>Every game saves automatically. Put the phone away for landing and carry on later.</p>
+    </li>
+  </ul>
+</section>
+
+<section class="section container" id="screens" aria-labelledby="screens-title">
+  <div class="section-head">
+    <h2 id="screens-title">See it in action</h2>
+    <p>Clean, colorful and easy on the eyes in light and dark mode.</p>
+  </div>
+  <ul class="showcase" tabindex="0" aria-label="Screenshots">
+    <li style="--c:#3A5BDB"><img src="images/screens/01-home.jpg" alt="Home screen: every game on one page" width="600" height="1303" loading="lazy"></li>
+    <li style="--c:#3A5BDB"><img src="images/screens/02-sudoku.jpg" alt="Sudoku, from easy to expert" width="600" height="1303" loading="lazy"></li>
+    <li style="--c:#14845A"><img src="images/screens/03-solitaire.jpg" alt="Classic Klondike Solitaire" width="600" height="1303" loading="lazy"></li>
+    <li style="--c:#8B5E3C"><img src="images/screens/04-chess.jpg" alt="Chess against the computer or a friend" width="600" height="1303" loading="lazy"></li>
+    <li style="--c:#1E9690"><img src="images/screens/05-word-guess.jpg" alt="Word Guess: word games for the whole trip" width="600" height="1303" loading="lazy"></li>
+    <li style="--c:#D6453A"><img src="images/screens/06-nonograms.jpg" alt="Nonograms: reveal hidden pictures" width="600" height="1303" loading="lazy"></li>
+    <li style="--c:#56657E"><img src="images/screens/07-minesweeper.jpg" alt="Minesweeper with no guessing" width="600" height="1303" loading="lazy"></li>
+    <li style="--c:#3FA33A"><img src="images/screens/08-snake.jpg" alt="Snake, one of the arcade games" width="600" height="1303" loading="lazy"></li>
+    <li style="--c:#1A9FB8"><img src="images/screens/09-water-sort.jpg" alt="Relaxing Water Sort with endless levels" width="600" height="1303" loading="lazy"></li>
+    <li style="--c:#4A4CC4"><img src="images/screens/10-word-wheel.jpg" alt="Word Wheel: spell words around the wheel" width="600" height="1303" loading="lazy"></li>
+  </ul>
+  <p class="scroll-hint" aria-hidden="true">Swipe for more &rarr;</p>
+</section>
+
+<section class="section container" id="games" aria-labelledby="games-title">
+  <div class="section-head">
+    <h2 id="games-title">The games</h2>
+    <p>Classics you already love, carefully made: puzzles, cards and tiles, board games, word games and arcade.</p>
+  </div>
+  <ul class="games">
+    <li class="game" style="--c1:#FFB547;--c2:#FF7A45">
+      <span class="game-icon"><svg aria-hidden="true" fill="#fff"><use href="#i-2048"/></svg></span>
+      <svg class="game-watermark" aria-hidden="true" fill="#fff"><use href="#i-2048"/></svg>
+      <div><h3>2048</h3><p>Slide and merge tiles, with undo.</p></div>
+    </li>
+    <li class="game" style="--c1:#5B8CFF;--c2:#3A5BDB">
+      <span class="game-icon"><svg aria-hidden="true" fill="#fff"><use href="#i-sudoku"/></svg></span>
+      <svg class="game-watermark" aria-hidden="true" fill="#fff"><use href="#i-sudoku"/></svg>
+      <div><h3>Sudoku</h3><p>Four levels, notes, and hints that explain the next step.</p></div>
+    </li>
+    <li class="game" style="--c1:#2FBF71;--c2:#14845A">
+      <span class="game-icon"><svg aria-hidden="true" fill="#fff"><use href="#i-spade"/></svg></span>
+      <svg class="game-watermark" aria-hidden="true" fill="#fff"><use href="#i-spade"/></svg>
+      <div><h3>Solitaire</h3><p>Classic Klondike, draw 1 or draw 3, with auto-complete.</p></div>
+    </li>
+    <li class="game" style="--c1:#C9506F;--c2:#86203F">
+      <span class="game-icon"><svg aria-hidden="true" fill="#fff"><use href="#i-heart"/></svg></span>
+      <svg class="game-watermark" aria-hidden="true" fill="#fff"><use href="#i-heart"/></svg>
+      <div><h3>FreeCell</h3><p>Every card face up, every deal winnable, with hints.</p></div>
+    </li>
+    <li class="game" style="--c1:#A77BFF;--c2:#6A4BE0">
+      <span class="game-icon"><svg aria-hidden="true" fill="#fff"><use href="#i-blocks"/></svg></span>
+      <svg class="game-watermark" aria-hidden="true" fill="#fff"><use href="#i-blocks"/></svg>
+      <div><h3>Block Puzzle</h3><p>Fit blocks on the board and clear rows and columns.</p></div>
+    </li>
+    <li class="game" style="--c1:#FF8FA3;--c2:#E0527A">
+      <span class="game-icon"><svg aria-hidden="true" fill="#fff"><use href="#i-tiles"/></svg></span>
+      <svg class="game-watermark" aria-hidden="true" fill="#fff"><use href="#i-tiles"/></svg>
+      <div><h3>Tile Match</h3><p>Match pairs of free tiles across six original layouts.</p></div>
+    </li>
+    <li class="game" style="--c1:#4FD8E8;--c2:#1A9FB8">
+      <span class="game-icon"><svg aria-hidden="true" fill="#fff"><use href="#i-tubes"/></svg></span>
+      <svg class="game-watermark" aria-hidden="true" fill="#fff"><use href="#i-tubes"/></svg>
+      <div><h3>Water Sort</h3><p>Pour until every tube is one color, with endless levels.</p></div>
+    </li>
+    <li class="game" style="--c1:#8A9BB5;--c2:#56657E">
+      <span class="game-icon"><svg aria-hidden="true" fill="#fff"><use href="#i-mine"/></svg></span>
+      <svg class="game-watermark" aria-hidden="true" fill="#fff"><use href="#i-mine"/></svg>
+      <div><h3>Minesweeper</h3><p>Every board solvable by logic, never a 50/50 guess.</p></div>
+    </li>
+    <li class="game" style="--c1:#C69B6D;--c2:#8B5E3C">
+      <span class="game-icon"><svg aria-hidden="true" fill="#fff"><use href="#i-crown"/></svg></span>
+      <svg class="game-watermark" aria-hidden="true" fill="#fff"><use href="#i-crown"/></svg>
+      <div><h3>Chess</h3><p>Play the computer at five levels, or a friend on the same device.</p></div>
+    </li>
+    <li class="game" style="--c1:#D47BEA;--c2:#A044C2">
+      <span class="game-icon"><svg aria-hidden="true" fill="#fff"><use href="#i-dots"/></svg></span>
+      <svg class="game-watermark" aria-hidden="true" fill="#fff"><use href="#i-dots"/></svg>
+      <div><h3>Dots and Boxes</h3><p>Close the most boxes, against the computer or a friend.</p></div>
+    </li>
+    <li class="game" style="--c1:#44C9C1;--c2:#1E9690">
+      <span class="game-icon"><svg aria-hidden="true" fill="#fff"><use href="#i-guess"/></svg></span>
+      <svg class="game-watermark" aria-hidden="true" fill="#fff"><use href="#i-guess"/></svg>
+      <div><h3>Word Guess</h3><p>Find the five-letter word in six tries, alone or with a friend.</p></div>
+    </li>
+    <li class="game" style="--c1:#7C86F0;--c2:#4A4CC4">
+      <span class="game-icon"><svg aria-hidden="true" fill="#fff"><use href="#i-wheel"/></svg></span>
+      <svg class="game-watermark" aria-hidden="true" fill="#fff"><use href="#i-wheel"/></svg>
+      <div><h3>Word Wheel</h3><p>Make words from seven letters around a center letter.</p></div>
+    </li>
+    <li class="game" style="--c1:#FF6F61;--c2:#D6453A">
+      <span class="game-icon"><svg aria-hidden="true" fill="#fff"><use href="#i-nono"/></svg></span>
+      <svg class="game-watermark" aria-hidden="true" fill="#fff"><use href="#i-nono"/></svg>
+      <div><h3>Nonograms</h3><p>44 original picture puzzles, all solvable by logic.</p></div>
+    </li>
+    <li class="game" style="--c1:#FFD25A;--c2:#F0A500">
+      <span class="game-icon"><svg aria-hidden="true" fill="#fff"><use href="#i-search"/></svg></span>
+      <svg class="game-watermark" aria-hidden="true" fill="#fff"><use href="#i-search"/></svg>
+      <div><h3>Word Search</h3><p>15 themes in three sizes.</p></div>
+    </li>
+    <li class="game" style="--c1:#7BD957;--c2:#3FA33A">
+      <span class="game-icon"><svg aria-hidden="true" fill="#fff"><use href="#i-snake"/></svg></span>
+      <svg class="game-watermark" aria-hidden="true" fill="#fff"><use href="#i-snake"/></svg>
+      <div><h3>Snake</h3><p>Four speeds, three board sizes, walls or wrap-around.</p></div>
+    </li>
+    <li class="game" style="--c1:#6EC6FF;--c2:#2F8FD8">
+      <span class="game-icon"><svg aria-hidden="true" fill="#fff"><use href="#i-abc"/></svg></span>
+      <svg class="game-watermark" aria-hidden="true" fill="#fff"><use href="#i-abc"/></svg>
+      <div><h3>Hangman</h3><p>A friendly hot-air balloon version, with categories.</p></div>
+    </li>
+  </ul>
+  <p class="games-note">Every game saves automatically, works in light and dark mode, and supports VoiceOver. Games with an opponent can be played against the computer or a friend on the same device.</p>
+
+  <div class="cta">
+    <h2>Download before you board</h2>
+    <p>Free, with no ads, no accounts and no tracking. Airplane Games is open source under the MIT license, so anyone can <a href="https://github.com/guilhermechapiewski/airplane-games-app">check what it does</a>.</p>
+    <a class="store-badge" href="https://apps.apple.com/app/id6838496554">
+      <img src="images/app-store-badge.svg" alt="Download on the App Store" width="162" height="54">
+    </a>
+  </div>
+</section>
