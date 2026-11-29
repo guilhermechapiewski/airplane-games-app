@@ -140,17 +140,25 @@ final class WordWheelUITests: XCTestCase {
         return Int(tail.dropLast(" words found".count)) ?? 0
     }
 
+    /// Tells wheels apart: the center letter plus the answer count.
+    private func wheelID(_ app: XCUIApplication) -> String {
+        let center = app.buttons["letter.center"]
+        return "\(center.exists ? center.label : "?") \(answerCount(app))"
+    }
+
+    /// Waits until a different wheel with at least 70 answers (a Big one) is showing.
+    private func waitForNewBigWheel(_ app: XCUIApplication, after before: String) {
+        let big = NSPredicate { _, _ in self.wheelID(app) != before && self.answerCount(app) >= 70 }
+        XCTAssertEqual(XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: big, object: nil)], timeout: 10),
+                       .completed, "expected a new Big wheel, have \(wheelID(app))")
+    }
+
     private func startBigWheel(_ app: XCUIApplication) {
-        let before = answerCount(app)
+        let before = wheelID(app)
         app.buttons["gameMenu"].tap()
         app.buttons["New Game"].tap()
         app.buttons["Big Wheel"].tap()
-        let big = NSPredicate { _, _ in
-            let n = self.answerCount(app)
-            return n != before && n >= 70
-        }
-        XCTAssertEqual(XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: big, object: nil)], timeout: 10),
-                       .completed, "Big wheel should have 70+ answers, has \(answerCount(app))")
+        waitForNewBigWheel(app, after: before)
     }
 
     func testBigWheelFromMenuKeepsItsSize() {
@@ -175,10 +183,18 @@ final class WordWheelUITests: XCTestCase {
         XCTAssertTrue(app.buttons["seeAnswers"].waitForExistence(timeout: 3))
         app.buttons["seeAnswers"].tap()
         XCTAssertTrue(app.buttons["newWheel"].waitForExistence(timeout: 3))
+        let finished = wheelID(app)
         app.buttons["newWheel"].tap()
-        let fresh = NSPredicate { _, _ in self.answerCount(app) != count && self.answerCount(app) >= 70 }
-        XCTAssertEqual(XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: fresh, object: nil)], timeout: 10),
-                       .completed, "the next wheel should be Big too, has \(answerCount(app))")
+        waitForNewBigWheel(app, after: finished)
+
+        // With no progress there's no save, but the next launch still deals a Big wheel.
+        let unplayed = wheelID(app)
+        app.terminate()
+        app = XCUIApplication()
+        app.launchArguments = ["-openGame", "wordWheel"]
+        app.launch()
+        XCTAssertTrue(app.buttons["letter.center"].waitForExistence(timeout: 10))
+        waitForNewBigWheel(app, after: unplayed)
     }
 
     func testResumesWhereItLeftOff() {

@@ -53,9 +53,16 @@ final class WordWheelModel {
     private var isActive = false
     let game = GameID.wordWheel
 
+    /// The size last chosen from the menu, for new wheels when there's no saved one.
+    private static let sizeKey = "wordWheel.size"
+
     init(store: GameStore = .shared, stats: StatsStore = .shared) {
         self.store = store
         self.stats = stats
+        // UI tests start from Regular, whatever an earlier test chose.
+        if !LaunchOptions.isUITesting {
+            size = Logic.Size(rawValue: UserDefaults.standard.string(forKey: Self.sizeKey) ?? "") ?? .regular
+        }
         if let saved = store.load(Saved.self, key: GameID.wordWheel.saveKey), !saved.state.isFinished {
             adopt(saved.state)
             clock = saved.clock
@@ -295,7 +302,10 @@ final class WordWheelModel {
                          time: clock.elapsed())
         }
         store.remove(key: game.saveKey)
-        if let newSize { size = newSize }
+        if let newSize {
+            size = newSize
+            UserDefaults.standard.set(newSize.rawValue, forKey: Self.sizeKey)
+        }
         Task { await generate() }
     }
 
