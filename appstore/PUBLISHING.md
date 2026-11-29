@@ -143,6 +143,9 @@ screenshots, so check them rather than retyping them.
 2. **What's New in This Version** (4000; Apple shows this box only for updates, not the first
    version):
    ```
+   New:
+   • Dots and Boxes has a bigger 7×7 Marathon board.
+
    Fixes and polish:
    • Result cards now keep every stat on screen, even when a game shows four of them on a smaller iPhone.
    • A result card taller than the screen, like Word Guess with large text, now scrolls, so its buttons are always reachable.
