@@ -20,7 +20,7 @@ No ads. No accounts. No tracking. No internet connection — ever.
 | **Chess** | vs. computer (5 levels) or pass & play, full rules, move list |
 | **Dots and Boxes** | 3×3, 4×4, 6×6 or 7×7 boxes, vs. computer (3 levels, Hard plays the chain endgame) or pass & play |
 | **Word Guess** | 5-letter word in 6 tries, hard mode, high-contrast colors, pass & play |
-| **Word Wheel** | Make words from 7 letters around a center letter, pangrams, ranks, familiar answers |
+| **Word Wheel** | Make words from 7 letters around a center letter, pangrams, ranks, familiar answers, Regular or Big wheels |
 | **Nonograms** | 44 original picture puzzles, all solvable by logic alone, explained hints |
 | **Word Search** | 15 themes, 3 sizes, drag selection that snaps to 8 directions |
 | **Snake** | Fluid motion, 4 speeds, 3 board sizes, walls or wrap-around, swipe or D-pad |
