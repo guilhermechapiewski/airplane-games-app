@@ -42,6 +42,72 @@ final class HangmanUITests: XCTestCase {
         XCTAssertFalse(app.buttons["key.\(letter)"].isEnabled, "the suggested letter was guessed")
     }
 
+    private func score(_ app: XCUIApplication, _ player: String) -> String {
+        app.descendants(matching: .any)["score.\(player)"].value as? String ?? ""
+    }
+
+    private func startPassAndPlay(_ app: XCUIApplication) {
+        app.buttons["gameMenu"].tap()
+        app.buttons["New Game"].tap()
+        app.buttons["Pass & Play"].tap()
+    }
+
+    private func setAndSolve(_ app: XCUIApplication, _ phrase: String) {
+        let field = app.secureTextFields["secretField"]
+        XCTAssertTrue(field.waitForExistence(timeout: 3))
+        field.tap()
+        field.typeText(phrase)
+        app.buttons["lockSecret"].tap()
+        XCTAssertTrue(app.buttons["startGuessing"].waitForExistence(timeout: 3))
+        app.buttons["startGuessing"].tap()
+        for ch in Set(phrase.filter(\.isLetter)) { app.buttons["key.\(ch)"].tap() }
+        XCTAssertTrue(app.buttons["playAgain"].waitForExistence(timeout: 5))
+    }
+
+    func testPassAndPlayKeepsAMatchScore() {
+        var app = launch()
+        XCTAssertTrue(app.buttons["gameMenu"].waitForExistence(timeout: 5))
+        startPassAndPlay(app)
+        XCTAssertTrue(app.staticTexts["secretTitle"].waitForExistence(timeout: 3))
+        XCTAssertEqual(app.staticTexts["secretTitle"].label, "Player 1, choose a secret")
+        XCTAssertEqual(score(app, "one"), "0 points, setting")
+        XCTAssertEqual(score(app, "two"), "0 points, guessing")
+
+        // Player 2 solves Player 1's word: a point for Player 2, once.
+        setAndSolve(app, "ice-cream")
+        XCTAssertEqual(score(app, "two"), "1 point, sets next")
+        XCTAssertEqual(score(app, "one"), "0 points, guesses next")
+        app.buttons["View Board"].tap()
+        XCTAssertTrue(app.buttons["playAgain"].waitForNonExistence(timeout: 3))
+        let results = app.buttons["Results"]
+        XCTAssertTrue(results.waitForExistence(timeout: 3) && results.isHittable)
+        results.tap()
+        XCTAssertTrue(app.buttons["playAgain"].waitForExistence(timeout: 3))
+        app.buttons["playAgain"].tap()
+        XCTAssertTrue(app.staticTexts["secretTitle"].waitForExistence(timeout: 3))
+        XCTAssertEqual(app.staticTexts["secretTitle"].label, "Player 2, choose a secret")
+        XCTAssertEqual(score(app, "one"), "0 points, guessing")
+        XCTAssertEqual(score(app, "two"), "1 point, setting")
+
+        // Player 1 solves Player 2's word: 1–1. Quitting on the result card keeps the match and
+        // comes back to the next secret, Player 1's turn to set.
+        setAndSolve(app, "kite")
+        app.terminate()
+        app = XCUIApplication()
+        app.launchArguments = ["-openGame", "hangman"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["secretTitle"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["secretTitle"].label, "Player 1, choose a secret")
+        XCTAssertEqual(score(app, "one"), "1 point, setting")
+        XCTAssertEqual(score(app, "two"), "1 point, guessing")
+
+        // Pass & Play from the menu starts a new match.
+        startPassAndPlay(app)
+        XCTAssertTrue(app.staticTexts["secretTitle"].waitForExistence(timeout: 3))
+        XCTAssertEqual(app.staticTexts["secretTitle"].label, "Player 1, choose a secret")
+        XCTAssertEqual(score(app, "two"), "0 points, guessing")
+    }
+
     func testPassAndPlaySolve() {
         let app = launch()
         XCTAssertTrue(app.buttons["gameMenu"].waitForExistence(timeout: 5))

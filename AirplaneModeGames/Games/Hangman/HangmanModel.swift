@@ -43,6 +43,9 @@ final class HangmanModel {
     private(set) var hintsUsed = 0
     /// Guesses made when the last hint was counted: asking again before guessing doesn't count twice.
     private var hintedAt: Int?
+    /// Pass & Play: the running score and who sets the next secret. Saved on its own, since it
+    /// outlives each round's save.
+    private(set) var match: Logic.Match?
 
     private let store: GameStore
     private let stats: StatsStore
@@ -50,6 +53,7 @@ final class HangmanModel {
     static let difficulties: [Difficulty] = [.easy, .medium, .hard]
     private static let difficultyKey = "hangman.difficulty"
     private static let categoryKey = "hangman.category"
+    private static let matchKey = "\(GameID.hangman.saveKey).match"
 
     init(store: GameStore = .shared, stats: StatsStore = .shared) {
         self.store = store
@@ -59,6 +63,7 @@ final class HangmanModel {
         let savedCategory = defaults.string(forKey: Self.categoryKey).flatMap { WordCategory.named($0)?.id }
         difficulty = savedDifficulty
         categoryID = savedCategory
+        match = store.load(Logic.Match.self, key: Self.matchKey)
         if let saved = store.load(Saved.self, key: GameID.hangman.saveKey), !saved.state.isOver {
             mode = saved.mode
             phase = saved.phase
@@ -68,6 +73,11 @@ final class HangmanModel {
             hintsUsed = saved.hintsUsed ?? 0
         } else {
             state = Self.computerPuzzle(categoryID: savedCategory, difficulty: savedDifficulty)
+            if match != nil {
+                // A Pass & Play match between rounds: carry on with the next secret.
+                mode = .friend
+                phase = .secret
+            }
         }
         #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("-demoState") {
@@ -154,6 +164,10 @@ final class HangmanModel {
     private func finish() {
         let won = state.status == .won
         stats.record(game, variant: statsVariant, won: won)
+        if mode == .friend, var m = match {
+            m.finishRound(guesserWon: won)
+            setMatch(m)
+        }
         Task { @MainActor [weak self] in
             try? await Task.sleep(for: .seconds(won ? 0.6 : 1.1))
             guard let self, self.state.isOver else { return }
@@ -170,6 +184,7 @@ final class HangmanModel {
             self.difficulty = difficulty
             UserDefaults.standard.set(difficulty.rawValue, forKey: Self.difficultyKey)
         }
+        setMatch(nil)
         mode = .computer
         phase = .playing
         reset(Self.computerPuzzle(categoryID: categoryID, difficulty: self.difficulty))
@@ -183,8 +198,11 @@ final class HangmanModel {
         newComputerGame()
     }
 
-    func newFriendGame() {
+    /// Pass & Play. From the menu it starts a new match at 0–0; `continuing` keeps the score
+    /// (New Word after a round).
+    func newFriendGame(continuing: Bool = false) {
         abandonIfNeeded()
+        if !continuing || match == nil { setMatch(Logic.Match()) }
         mode = .friend
         phase = .secret
         reset(state)
@@ -206,7 +224,7 @@ final class HangmanModel {
     }
 
     func playAgain() {
-        if mode == .friend { newFriendGame() } else { newComputerGame() }
+        if mode == .friend { newFriendGame(continuing: true) } else { newComputerGame() }
     }
 
     func dismissResult() {
@@ -229,6 +247,11 @@ final class HangmanModel {
         if phase == .playing, !state.isOver, !state.guessed.isEmpty {
             stats.record(game, variant: statsVariant, won: false)
         }
+    }
+
+    private func setMatch(_ newMatch: Logic.Match?) {
+        match = newMatch
+        if let newMatch { store.save(newMatch, key: Self.matchKey) } else { store.remove(key: Self.matchKey) }
     }
 
     func setActive(_ active: Bool) {

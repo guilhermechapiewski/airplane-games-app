@@ -4,6 +4,7 @@ import GameLogic
 /// Pass & Play: a friend secretly types a word or phrase and an optional hint.
 struct HangmanSecretCard: View {
     let accent: Color
+    var title = "Choose a secret"
     let onLock: (String, String) -> Void
     @State private var phrase = ""
     @State private var hint = ""
@@ -17,12 +18,16 @@ struct HangmanSecretCard: View {
             Image(systemName: "eye.slash.fill")
                 .font(.system(size: 40, weight: .semibold))
                 .foregroundStyle(accent)
-            Text("Choose a secret")
+            Text(title)
                 .font(.system(.title2, design: .rounded).weight(.bold))
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("secretTitle")
             Text("Type a word or short phrase while the guesser looks away.")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 8) {
                 Group {
                     if reveal {

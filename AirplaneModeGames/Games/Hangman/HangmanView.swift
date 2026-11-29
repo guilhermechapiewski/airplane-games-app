@@ -15,14 +15,13 @@ struct HangmanView: View {
         VStack(spacing: 12) {
             switch model.phase {
             case .secret:
-                Spacer(minLength: 0)
-                HangmanSecretCard(accent: accent) { model.setSecret(phrase: $0, hint: $1) }
-                Spacer(minLength: 0)
+                scrollingCard {
+                    HangmanSecretCard(accent: accent, title: secretTitle) { model.setSecret(phrase: $0, hint: $1) }
+                }
             case .handoff:
-                Spacer(minLength: 0)
-                handoffCard
-                Spacer(minLength: 0)
+                scrollingCard { handoffCard }
             case .playing:
+                scoreboard
                 header
                 BalloonScene(balloons: model.state.livesLeft, won: model.state.status == .won, reduceMotion: reduceMotion)
                     .aspectRatio(1.45, contentMode: .fit)
@@ -179,6 +178,49 @@ struct HangmanView: View {
         }
     }
 
+    @ViewBuilder private var scoreboard: some View {
+        if model.mode == .friend, let match = model.match {
+            HangmanScoreboard(match: match, compact: model.phase == .playing && !isRegular,
+                              betweenRounds: model.phase == .playing && model.state.isOver)
+                .frame(maxWidth: isRegular ? 780 : 560)
+                .padding(.top, 4)
+        }
+    }
+
+    /// The secret and handoff screens: the scoreboard over a centered card, scrolling when large
+    /// text makes them taller than the screen.
+    private func scrollingCard(@ViewBuilder _ makeCard: () -> some View) -> some View {
+        let card = makeCard()
+        return GeometryReader { geo in
+            ScrollView {
+                VStack(spacing: 12) {
+                    scoreboard
+                    Spacer(minLength: 0)
+                    card
+                    Spacer(minLength: 0)
+                }
+                .frame(maxWidth: .infinity, minHeight: geo.size.height)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
+    }
+
+    private var secretTitle: String {
+        guard let setter = model.match?.setter else { return "Choose a secret" }
+        return "\(setter.name), choose a secret"
+    }
+
+    /// vs. computer: lives and streak (or played and won). Pass & Play: the match score.
+    private func resultDetails(won: Bool, stats s: GameStats) -> [(String, String)] {
+        let hints = model.hintsUsed > 0 ? [("Hints", "\(model.hintsUsed)")] : []
+        if model.mode == .friend, let match = model.match {
+            return [("Lives", "\(model.state.livesLeft)")]
+                + Hangman.Match.Player.allCases.map { ($0.name, "\(match.points($0))") } + hints
+        }
+        return (won ? [("Lives", "\(model.state.livesLeft)"), ("Streak", "\(s.currentStreak)")]
+                    : [("Played", "\(s.played)"), ("Won", "\(s.won)")]) + hints
+    }
+
     private var handoffCard: some View {
         VStack(spacing: 18) {
             Image(systemName: "hand.point.right.fill")
@@ -187,10 +229,11 @@ struct HangmanView: View {
                 .symbolEffect(.pulse)
             Text("Hand the phone over")
                 .font(.system(.title2, design: .rounded).weight(.bold))
-            Text("Your secret is locked in. Pass the phone to the guesser — they tap Start when ready.")
+            Text("Your secret is locked in. Pass the phone to \(model.match?.guesser.name ?? "the guesser") — they tap Start when ready.")
                 .font(.body)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
             Button("Start Guessing") { model.beginGuessing() }
                 .buttonStyle(PrimaryButtonStyle(color: accent))
                 .accessibilityIdentifier("startGuessing")
@@ -210,9 +253,7 @@ struct HangmanView: View {
                           title: won ? "Up, up and away!" : "Touchdown!",
                           subtitle: won ? "You solved \(model.state.phrase.uppercased())."
                                         : "The answer was \(model.state.phrase.uppercased()).",
-                          details: (won ? [("Lives", "\(model.state.livesLeft)"), ("Streak", "\(s.currentStreak)")]
-                                        : [("Played", "\(s.played)"), ("Won", "\(s.won)")])
-                                   + (model.hintsUsed > 0 ? [("Hints", "\(model.hintsUsed)")] : []),
+                          details: resultDetails(won: won, stats: s),
                           tint: accent) {
                 Button(model.mode == .friend ? "New Word" : "Play Again") { model.playAgain() }
                     .buttonStyle(PrimaryButtonStyle(color: accent))
@@ -243,6 +284,7 @@ struct HangmanView: View {
             .init(title: "Modes", symbol: "person.2", points: [
                 "vs. Computer: pick a category (or Random) and a difficulty. Hard words are short with unusual letters.",
                 "Pass & Play: a friend secretly types a word or phrase and an optional hint, then hands you the phone.",
+                "Pass & Play keeps score: solving the word is a point for the guesser, a popped balloon is a point for the setter. Players swap roles every round; choosing Pass & Play from the menu starts a new match.",
             ]),
             .init(title: "Hint", symbol: "lightbulb", points: [
                 "Tap the light bulb for the best letter to try next: the one found in the most category words that still fit the board.",
