@@ -2,7 +2,7 @@ import Foundation
 
 extension Hangman {
     /// A running Pass & Play score between two players. One sets the secret, the other guesses:
-    /// solving scores a point for the guesser, a popped balloon scores one for the setter. The
+    /// solving scores a point for the guesser; if the basket lands, the setter scores. The
     /// roles swap after every round, and Player 1 sets first.
     public struct Match: Codable, Equatable, Sendable {
         public enum Player: Int, Codable, CaseIterable, Sendable {

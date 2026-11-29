@@ -25,6 +25,8 @@ final class HangmanModel {
         var categoryID: String?
         /// Optional so saves from before hints existed still load.
         var hintsUsed: Int?
+        /// Pass & Play's running score; optional so older saves still load.
+        var match: Logic.Match?
     }
 
     private(set) var mode: HangmanMode = .computer
@@ -43,8 +45,8 @@ final class HangmanModel {
     private(set) var hintsUsed = 0
     /// Guesses made when the last hint was counted: asking again before guessing doesn't count twice.
     private var hintedAt: Int?
-    /// Pass & Play: the running score and who sets the next secret. Saved on its own, since it
-    /// outlives each round's save.
+    /// Pass & Play: the running score and who sets the next secret. It's part of the save, so a
+    /// match between rounds is still a game in progress (home screen, discard, start over).
     private(set) var match: Logic.Match?
 
     private let store: GameStore
@@ -53,7 +55,6 @@ final class HangmanModel {
     static let difficulties: [Difficulty] = [.easy, .medium, .hard]
     private static let difficultyKey = "hangman.difficulty"
     private static let categoryKey = "hangman.category"
-    private static let matchKey = "\(GameID.hangman.saveKey).match"
 
     init(store: GameStore = .shared, stats: StatsStore = .shared) {
         self.store = store
@@ -63,21 +64,17 @@ final class HangmanModel {
         let savedCategory = defaults.string(forKey: Self.categoryKey).flatMap { WordCategory.named($0)?.id }
         difficulty = savedDifficulty
         categoryID = savedCategory
-        match = store.load(Logic.Match.self, key: Self.matchKey)
-        if let saved = store.load(Saved.self, key: GameID.hangman.saveKey), !saved.state.isOver {
+        if let saved = store.load(Saved.self, key: GameID.hangman.saveKey),
+           !saved.state.isOver || (saved.mode == .friend && saved.match != nil) {
             mode = saved.mode
             phase = saved.phase
             state = saved.state
             difficulty = saved.difficulty
             categoryID = saved.categoryID
             hintsUsed = saved.hintsUsed ?? 0
+            match = saved.mode == .friend ? saved.match : nil
         } else {
             state = Self.computerPuzzle(categoryID: savedCategory, difficulty: savedDifficulty)
-            if match != nil {
-                // A Pass & Play match between rounds: carry on with the next secret.
-                mode = .friend
-                phase = .secret
-            }
         }
         #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("-demoState") {
@@ -164,10 +161,7 @@ final class HangmanModel {
     private func finish() {
         let won = state.status == .won
         stats.record(game, variant: statsVariant, won: won)
-        if mode == .friend, var m = match {
-            m.finishRound(guesserWon: won)
-            setMatch(m)
-        }
+        if mode == .friend { match?.finishRound(guesserWon: won) }
         Task { @MainActor [weak self] in
             try? await Task.sleep(for: .seconds(won ? 0.6 : 1.1))
             guard let self, self.state.isOver else { return }
@@ -184,7 +178,7 @@ final class HangmanModel {
             self.difficulty = difficulty
             UserDefaults.standard.set(difficulty.rawValue, forKey: Self.difficultyKey)
         }
-        setMatch(nil)
+        match = nil
         mode = .computer
         phase = .playing
         reset(Self.computerPuzzle(categoryID: categoryID, difficulty: self.difficulty))
@@ -202,7 +196,7 @@ final class HangmanModel {
     /// (New Word after a round).
     func newFriendGame(continuing: Bool = false) {
         abandonIfNeeded()
-        if !continuing || match == nil { setMatch(Logic.Match()) }
+        if !continuing || match == nil { match = Logic.Match() }
         mode = .friend
         phase = .secret
         reset(state)
@@ -249,22 +243,19 @@ final class HangmanModel {
         }
     }
 
-    private func setMatch(_ newMatch: Logic.Match?) {
-        match = newMatch
-        if let newMatch { store.save(newMatch, key: Self.matchKey) } else { store.remove(key: Self.matchKey) }
-    }
-
     func setActive(_ active: Bool) {
         if !active { persist() }
     }
 
     private func persist() {
         let hasProgress = phase != .playing || !state.guessed.isEmpty
-        if state.isOver || !hasProgress {
+        // A Pass & Play match is kept between rounds, finished round included.
+        let keepsMatch = mode == .friend && match != nil
+        if !keepsMatch && (state.isOver || !hasProgress) {
             store.remove(key: game.saveKey)
         } else {
             store.save(Saved(mode: mode, phase: phase, state: state, difficulty: difficulty, categoryID: categoryID,
-                             hintsUsed: hintsUsed),
+                             hintsUsed: hintsUsed, match: mode == .friend ? match : nil),
                        key: game.saveKey)
         }
     }

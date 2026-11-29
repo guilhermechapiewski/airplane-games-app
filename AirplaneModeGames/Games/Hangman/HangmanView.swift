@@ -284,7 +284,7 @@ struct HangmanView: View {
             .init(title: "Modes", symbol: "person.2", points: [
                 "vs. Computer: pick a category (or Random) and a difficulty. Hard words are short with unusual letters.",
                 "Pass & Play: a friend secretly types a word or phrase and an optional hint, then hands you the phone.",
-                "Pass & Play keeps score: solving the word is a point for the guesser, a popped balloon is a point for the setter. Players swap roles every round; choosing Pass & Play from the menu starts a new match.",
+                "Pass & Play keeps score: solving the word is a point for the guesser; if the basket lands, the point goes to the setter. Players swap roles every round. Choosing Pass & Play from the menu, or a game against the computer, starts a new match.",
             ]),
             .init(title: "Hint", symbol: "lightbulb", points: [
                 "Tap the light bulb for the best letter to try next: the one found in the most category words that still fit the board.",
