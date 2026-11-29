@@ -171,7 +171,7 @@ struct DotsAndBoxesView: View {
             ]),
             .init(title: "Tips", symbol: "graduationcap", points: [
                 "Never draw a box's third side unless you have to — that's a free box for your opponent.",
-                "Count long chains as safe lines run out. The player who moved first wants dots plus long chains to be even: an even number of long chains on 3×3 (16 dots), an odd number on 4×4 and 6×6. The other player wants the opposite.",
+                "Count long chains as safe lines run out. The player who moved first wants dots plus long chains to be even: an even number of long chains on 3×3 and 7×7 (16 and 64 dots), an odd number on 4×4 and 6×6 (25 and 49 dots). The other player wants the opposite.",
                 "Give away short chains (one or two boxes) before long ones, and open a two-box chain in the middle so it can't be turned back on you.",
                 "Taking every box isn't always best: in a long chain, leave the last two so your opponent must open the next one.",
             ]),
