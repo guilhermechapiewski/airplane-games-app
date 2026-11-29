@@ -66,6 +66,15 @@ final class DotsAndBoxesUITests: XCTestCase {
         XCTAssertEqual(status.label, "Player 2's turn")
     }
 
+    func testMarathonBoard() {
+        let app = launch()
+        startGame(app, opponent: "friend", size: 7)
+        XCTAssertEqual(openLineCount(app), 112)
+        draw(app, "h.0.0")
+        draw(app, "v.6.7")                      // the far corner is reachable too
+        XCTAssertEqual(openLineCount(app), 110)
+    }
+
     func testHintSuggestsTakingAFreeBox() {
         let app = launch()
         startGame(app, opponent: "friend", size: 3)

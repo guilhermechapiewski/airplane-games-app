@@ -9,7 +9,7 @@ struct DotsSetup: Codable, Equatable {
         var title: String { self == .computer ? "vs. Computer" : "Pass & Play" }
     }
 
-    static let sizes = [3, 4, 6]
+    static let sizes = [3, 4, 6, 7]
 
     var opponent: Opponent = .computer
     var level: DotsAndBoxes.Level = .medium

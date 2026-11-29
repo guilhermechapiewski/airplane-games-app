@@ -6,6 +6,7 @@ struct DotsSetupSheet: View {
     let model: DotsAndBoxesModel
     @State private var setup = DotsAndBoxesModel.lastSetup
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private let accent = DotsTheme.accent
 
@@ -29,7 +30,11 @@ struct DotsSetupSheet: View {
                     }
 
                     section("Board") {
-                        HStack(spacing: 10) {
+                        // Four cards fit one row; at accessibility text sizes they'd break
+                        // words, so they go two per row.
+                        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10),
+                                                 count: typeSize.isAccessibilitySize ? 2 : DotsSetup.sizes.count),
+                                  spacing: 10) {
                             ForEach(DotsSetup.sizes, id: \.self) { size in
                                 sizeCard(size)
                             }
@@ -114,6 +119,15 @@ struct DotsSetupSheet: View {
         .accessibilityIdentifier("setup.opponent.\(opponent.rawValue)")
     }
 
+    private static func sizeName(_ size: Int) -> String {
+        switch size {
+        case 3: "Quick"
+        case 4: "Classic"
+        case 6: "Long"
+        default: "Marathon"
+        }
+    }
+
     private func sizeCard(_ size: Int) -> some View {
         let isOn = setup.size == size
         return Button {
@@ -123,11 +137,14 @@ struct DotsSetupSheet: View {
             VStack(spacing: 8) {
                 DotsMiniGrid(size: size, color: isOn ? accent : .secondary)
                     .frame(width: 44, height: 44)
-                Text("\(size)×\(size)").font(.headline).monospacedDigit()
-                Text(size == 3 ? "Quick" : (size == 4 ? "Classic" : "Long"))
+                Text("\(size)×\(size)").font(.headline).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
+                Text(Self.sizeName(size))
                     .font(.caption)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
                     .foregroundStyle(.secondary)
             }
+            .padding(.horizontal, 6)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 12)
             .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
