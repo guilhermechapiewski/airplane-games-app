@@ -24,7 +24,7 @@ No ads. No accounts. No tracking. No internet connection — ever.
 | **Nonograms** | 44 original picture puzzles, all solvable by logic alone, explained hints |
 | **Word Search** | 15 themes, 3 sizes, drag selection that snaps to 8 directions |
 | **Snake** | Fluid motion, 4 speeds, 3 board sizes, walls or wrap-around, swipe or D-pad |
-| **Hangman** | Friendly hot-air balloon illustration, categories, pass & play |
+| **Hangman** | Friendly hot-air balloon illustration, categories, pass & play with a running score |
 
 Every game auto-saves and resumes, keeps local statistics, supports light & dark mode,
 iPhone & iPad, VoiceOver, and has sound effects and haptics that can be turned off.

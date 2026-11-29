@@ -146,6 +146,7 @@ screenshots, so check them rather than retyping them.
    New:
    • Dots and Boxes has a bigger 7×7 Marathon board.
    • Word Wheel has a Big Wheel option, with many more words to find.
+   • Hangman's Pass & Play keeps a running score between two players.
 
    Fixes and polish:
    • Result cards now keep every stat on screen, even when a game shows four of them on a smaller iPhone.
