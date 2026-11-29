@@ -6,15 +6,16 @@ extension WordWheel {
     /// - `answers`: familiar words a wheel expects (12dicts `3of6game` ∩ ENABLE, core vocabulary only).
     /// - `extras`: every other accepted word (the rest of ENABLE): scores as a bonus word.
     ///
-    /// Both lists only hold lowercase a–z words of 4+ letters with at most 7 distinct letters and
-    /// no "s": wheels never use "s", so plurals can't flood them.
+    /// Both lists only hold lowercase a–z words of 4+ letters with at most 8 distinct letters (a Big
+    /// wheel's count) and no "s": wheels never use "s", so plurals can't flood them.
     public struct Dictionary: Sendable {
         public let answers: [String]
         let answerMasks: [UInt32]
         let answerSet: Set<String>
         let extras: Set<String>
-        /// Distinct 7-letter masks of answer pangrams, ascending (the wheels that can be built).
-        let pangramMasks: [UInt32]
+        /// Distinct masks of answer pangrams by letter count (7 or 8), ascending: the wheels that
+        /// can be built.
+        private let pangramMasksByCount: [Int: [UInt32]]
 
         public init(answers: [String], extras: [String]) {
             let blocked = WordLists.blocklist
@@ -23,8 +24,12 @@ extension WordWheel {
             answerMasks = clean.map(WordWheel.mask)
             answerSet = Set(clean)
             self.extras = Set(extras.map { $0.lowercased() }.filter(Self.isEligible)).subtracting(answerSet)
-            pangramMasks = Array(Set(answerMasks.filter { $0.nonzeroBitCount == 7 })).sorted()
+            pangramMasksByCount = Swift.Dictionary(grouping: Set(answerMasks), by: \UInt32.nonzeroBitCount)
+                .mapValues { $0.sorted() }
         }
+
+        /// The letter sets of wheels with `count` letters (from the answers' pangrams).
+        func pangramMasks(letters count: Int) -> [UInt32] { pangramMasksByCount[count] ?? [] }
 
         /// The bundled lists, loaded once on first use (thread-safe; call off the main actor).
         public static var bundled: Dictionary { Cache.bundled }
@@ -43,7 +48,7 @@ extension WordWheel {
         static func isEligible(_ word: String) -> Bool {
             word.count >= WordWheel.minLength
                 && word.utf8.allSatisfy { $0 >= 97 && $0 <= 122 && $0 != 115 }   // a–z, no "s"
-                && WordWheel.mask(word).nonzeroBitCount <= 7
+                && WordWheel.mask(word).nonzeroBitCount <= WordWheel.maxLetters
         }
 
         private enum Cache {
@@ -73,7 +78,7 @@ extension WordWheel {
 
     // MARK: Generator
 
-    /// How many words a wheel holds. A Big wheel is the same game with a richer letter set.
+    /// A Regular wheel has 7 letters; a Big wheel has 8 (seven on the ring), so many more words.
     public enum Size: String, Codable, CaseIterable, Identifiable, Sendable {
         case regular, big
 
@@ -86,11 +91,19 @@ extension WordWheel {
             }
         }
 
+        /// Letters on the wheel, center included.
+        public var letterCount: Int {
+            switch self {
+            case .regular: 7
+            case .big: 8
+            }
+        }
+
         /// Familiar answers a wheel of this size expects.
         public var answerRange: ClosedRange<Int> {
             switch self {
             case .regular: 20...60   // enough to feel rich, not so many it's a slog
-            case .big: 70...150      // about 2½× as many (median 88 vs 36)
+            case .big: 80...180      // a long session of finding words
             }
         }
 
@@ -98,7 +111,7 @@ extension WordWheel {
         public var maxPointsRange: ClosedRange<Int> {
             switch self {
             case .regular: 50...300
-            case .big: 250...800
+            case .big: 400...1_100
             }
         }
     }
@@ -106,11 +119,11 @@ extension WordWheel {
     public static let answerRange = Size.regular.answerRange
     public static let maxPointsRange = Size.regular.maxPointsRange
 
-    /// Builds a wheel around a pangram: picks a 7-letter set and a center whose answer count and
-    /// total points are in range. Deterministic for a given generator state and dictionary.
+    /// Builds a wheel around a pangram: picks a letter set of the size's letter count and a center
+    /// whose answer count and total points are in range. Deterministic for a given generator state and dictionary.
     public static func generate<R: RandomNumberGenerator>(size: Size = .regular, using rng: inout R,
                                                           dictionary: Dictionary = .bundled) -> Puzzle {
-        let sets = dictionary.pangramMasks
+        let sets = dictionary.pangramMasks(letters: size.letterCount)
         guard !sets.isEmpty else { return fallback }
         var best: (puzzle: Puzzle, distance: Int)?
         for _ in 0..<400 {

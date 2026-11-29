@@ -162,12 +162,15 @@ struct WordWheelTests {
     // MARK: Dictionary
 
     @Test func dictionaryFiltersAndMasks() {
-        let d = W.Dictionary(answers: ["Paint", "pain", "pan", "sand", "painter", "fuck", "paint"],
-                             extras: ["tarp", "paint", "abcdefgh", "pants"])
-        #expect(d.answers == ["pain", "paint", "painter"])
+        let d = W.Dictionary(answers: ["Paint", "pain", "pan", "sand", "painter", "pertaining", "fuck", "paint"],
+                             extras: ["tarp", "paint", "abcdefgh", "abcdefghi", "pants"])
+        #expect(d.answers == ["pain", "paint", "painter", "pertaining"])
         #expect(d.isValid("tarp") && d.isValid("paint") && !d.isAnswer("tarp"))
-        #expect(!d.isValid("pants") && !d.isValid("abcdefgh") && !d.isValid("fuck"))
-        #expect(d.pangramMasks == [W.mask("painter")])
+        // Up to 8 distinct letters (Big wheels have 8); never an "s".
+        #expect(d.isValid("abcdefgh") && !d.isValid("abcdefghi"))
+        #expect(!d.isValid("pants") && !d.isValid("fuck"))
+        #expect(d.pangramMasks(letters: 7) == [W.mask("painter")])
+        #expect(d.pangramMasks(letters: 8) == [W.mask("pertaining")])
         #expect(d.answers(letters: W.mask("painter"), center: "t") == ["paint", "painter"])
     }
 
@@ -175,7 +178,8 @@ struct WordWheelTests {
         let d = W.Dictionary.bundled
         #expect(d.answers.count > 10_000)
         #expect(d.extras.count > 20_000)
-        #expect(d.pangramMasks.count > 1_000)
+        #expect(d.pangramMasks(letters: 7).count > 1_000)
+        #expect(d.pangramMasks(letters: 8).count > 1_000)
         let blocked = WordLists.blocklist
         for w in d.answers {
             #expect(!blocked.contains(w), "\(w)")
@@ -190,7 +194,7 @@ struct WordWheelTests {
         #expect(!p.pangrams.isEmpty, "no pangram: \(p.center) \(p.outer)")
         #expect(size.answerRange.contains(p.answers.count), "\(size): \(p.answers.count) answers")
         #expect(size.maxPointsRange.contains(p.maxPoints), "\(size): \(p.maxPoints) points")
-        #expect(p.outer.count == 6 && p.letters.count == 7 && !p.letters.contains("s"))
+        #expect(p.outer.count == size.letterCount - 1 && p.letters.count == size.letterCount && !p.letters.contains("s"))
         let blocked = WordLists.blocklist
         for w in p.answers {
             #expect(w.contains(p.centerLetter) && w.count >= 4 && w.allSatisfy(p.letters.contains), "\(w)")
@@ -246,12 +250,21 @@ struct WordWheelTests {
         #expect(mean(.big) >= 2 * mean(.regular))
     }
 
+    /// Regular wheels are exactly what they were before Big wheels got an eighth letter.
+    @Test(arguments: [(UInt64(1), "t", "bcehru", 38, 172), (7, "g", "aeoprt", 34, 160), (42, "w", "denort", 53, 254)])
+    func regularWheelsAreUnchanged(seed: UInt64, center: String, outer: String, answers: Int, points: Int) {
+        var rng = SeededRandom(seed: seed)
+        let p = W.generate(size: .regular, using: &rng)
+        #expect(p.center == center && p.outer.joined() == outer && p.answers.count == answers && p.maxPoints == points)
+    }
+
     @Test func defaultSizeIsRegularAndUnchanged() {
         var a = SeededRandom(seed: 7)
         var b = SeededRandom(seed: 7)
         #expect(W.generate(using: &a) == W.generate(size: .regular, using: &b))
         #expect(W.Size.regular.answerRange == 20...60 && W.Size.regular.maxPointsRange == 50...300)
-        #expect(W.Size.big.answerRange == 70...150 && W.Size.big.maxPointsRange == 250...800)
+        #expect(W.Size.big.answerRange == 80...180 && W.Size.big.maxPointsRange == 400...1_100)
+        #expect(W.Size.regular.letterCount == 7 && W.Size.big.letterCount == 8)
         #expect(W.Size.regular.title == "Regular Wheel" && W.Size.big.title == "Big Wheel")
     }
 }

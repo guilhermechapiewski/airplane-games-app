@@ -1,10 +1,12 @@
 import Foundation
 
-/// Word Wheel: seven letters, one in the center. Spell words of four or more letters that use
-/// the center letter; letters can be reused. Every wheel has at least one pangram, a word that
-/// uses all seven letters.
+/// Word Wheel: seven letters (eight on a Big wheel), one in the center. Spell words of four or
+/// more letters that use the center letter; letters can be reused. Every wheel has at least one
+/// pangram, a word that uses all its letters.
 public enum WordWheel {
     public static let minLength = 4
+    /// Most letters a wheel has (a Big wheel).
+    public static let maxLetters = 8
     public static let pangramBonus = 7
     /// Longest word the input accepts (no answer is longer than this).
     public static let maxInputLength = 19
@@ -72,7 +74,7 @@ public enum WordWheel {
     public struct Puzzle: Codable, Equatable, Hashable, Sendable {
         /// The required letter (lowercase).
         public let center: String
-        /// The six ring letters, alphabetical (lowercase).
+        /// The ring letters (six, or seven on a Big wheel), alphabetical (lowercase).
         public let outer: [String]
         /// Familiar words that count toward "found x of y", sorted.
         public let answers: [String]
