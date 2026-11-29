@@ -19,6 +19,8 @@ final class WordWheelModel {
         /// Optional so saves from before hints existed still load.
         var clue: Logic.Clue?
         var hintsUsed: Int?
+        /// Optional so saves from before Big wheels load as Regular.
+        var size: Logic.Size?
     }
 
     private(set) var state: Logic.State?
@@ -40,6 +42,8 @@ final class WordWheelModel {
     private(set) var showClue = false
     /// Clues revealed on this wheel (shown with the result).
     private(set) var hintsUsed = 0
+    /// Regular or Big; new wheels from "New Wheel" keep it.
+    private(set) var size: Logic.Size = .regular
 
     private let store: GameStore
     private let stats: StatsStore
@@ -57,6 +61,7 @@ final class WordWheelModel {
             clock = saved.clock
             clue = saved.clue
             hintsUsed = saved.hintsUsed ?? 0
+            size = saved.size ?? .regular
         }
     }
 
@@ -70,7 +75,10 @@ final class WordWheelModel {
     var answerCount: Int { puzzle?.answers.count ?? 0 }
     var isFinished: Bool { state?.isFinished == true }
     var canPlay: Bool { state.map { !$0.isFinished } ?? false }
-    var bestScore: Int? { stats.stats(for: game).bestScore }
+    var bestScore: Int? { stats.stats(for: game, variant: statsVariant).bestScore }
+    /// Regular wheels keep the stats key they always had; Big wheels have their own.
+    private var statsVariant: String? { Self.statsVariant(size) }
+    static func statsVariant(_ size: Logic.Size) -> String? { size == .big ? "big" : nil }
 
     func points(toReach rank: Logic.Rank) -> Int { puzzle?.threshold(rank) ?? 0 }
 
@@ -268,7 +276,7 @@ final class WordWheelModel {
         clock.pause()
         showClue = false
         let won = s.rank >= Logic.Rank.solved
-        stats.record(game, won: won, score: s.score, time: clock.elapsed())
+        stats.record(game, variant: statsVariant, won: won, score: s.score, time: clock.elapsed())
         store.remove(key: game.saveKey)
         Feedback.play(won ? .win : .place)
         withAnimation { showResult = true }
@@ -279,12 +287,15 @@ final class WordWheelModel {
 
     // MARK: New wheels
 
-    /// A new random wheel (abandoning one with progress counts it in the stats).
-    func newGame() {
+    /// A new random wheel of `newSize`, or of the current size (abandoning one with progress
+    /// counts it in the stats).
+    func newGame(_ newSize: Logic.Size? = nil) {
         if let s = state, !s.isFinished, s.hasProgress {
-            stats.record(game, won: s.rank >= Logic.Rank.solved, score: s.score, time: clock.elapsed())
+            stats.record(game, variant: statsVariant, won: s.rank >= Logic.Rank.solved, score: s.score,
+                         time: clock.elapsed())
         }
         store.remove(key: game.saveKey)
+        if let newSize { size = newSize }
         Task { await generate() }
     }
 
@@ -292,7 +303,7 @@ final class WordWheelModel {
         generation += 1
         let token = generation
         isLoading = true
-        let (puzzle, dictionary) = await Self.makePuzzle()
+        let (puzzle, dictionary) = await Self.makePuzzle(size)
         guard generation == token else { return }
         self.dictionary = dictionary
         withAnimation(.easeOut(duration: 0.25)) {
@@ -316,11 +327,11 @@ final class WordWheelModel {
         hintsUsed = 0
     }
 
-    nonisolated private static func makePuzzle() async -> (Logic.Puzzle, Logic.Dictionary) {
+    nonisolated private static func makePuzzle(_ size: Logic.Size) async -> (Logic.Puzzle, Logic.Dictionary) {
         await Task.detached(priority: .userInitiated) {
             var rng = SeededRandom()
             let dictionary = Logic.Dictionary.bundled
-            return (Logic.generate(using: &rng, dictionary: dictionary), dictionary)
+            return (Logic.generate(size: size, using: &rng, dictionary: dictionary), dictionary)
         }.value
     }
 
@@ -358,7 +369,7 @@ final class WordWheelModel {
         if s.isFinished || (!s.hasProgress && hintsUsed == 0) {
             store.remove(key: game.saveKey)
         } else {
-            store.save(Saved(state: s, clock: clock, clue: clue, hintsUsed: hintsUsed),
+            store.save(Saved(state: s, clock: clock, clue: clue, hintsUsed: hintsUsed, size: size),
                        key: game.saveKey)
         }
     }

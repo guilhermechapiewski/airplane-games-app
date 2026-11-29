@@ -133,6 +133,54 @@ final class WordWheelUITests: XCTestCase {
         let shot = XCTAttachment(screenshot: app.screenshot()); shot.name = "result"; shot.lifetime = .keepAlways; add(shot)
     }
 
+    /// The wheel's answer count, read from the progress card ("… N of M words found").
+    private func answerCount(_ app: XCUIApplication) -> Int {
+        let value = app.buttons["wordWheelProgress"].value as? String ?? ""
+        guard let tail = value.components(separatedBy: " of ").last, tail.hasSuffix(" words found") else { return 0 }
+        return Int(tail.dropLast(" words found".count)) ?? 0
+    }
+
+    private func startBigWheel(_ app: XCUIApplication) {
+        let before = answerCount(app)
+        app.buttons["gameMenu"].tap()
+        app.buttons["New Game"].tap()
+        app.buttons["Big Wheel"].tap()
+        let big = NSPredicate { _, _ in
+            let n = self.answerCount(app)
+            return n != before && n >= 70
+        }
+        XCTAssertEqual(XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: big, object: nil)], timeout: 10),
+                       .completed, "Big wheel should have 70+ answers, has \(answerCount(app))")
+    }
+
+    func testBigWheelFromMenuKeepsItsSize() {
+        var app = launch()
+        startBigWheel(app)
+        let count = answerCount(app)
+        XCTAssertLessThanOrEqual(count, 150)
+
+        // A clue counts as progress, so the wheel is saved; it comes back Big after a relaunch.
+        app.buttons["wordWheelHint"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)["cluePanel"].waitForExistence(timeout: 3))
+        app.terminate()
+        app = XCUIApplication()
+        app.launchArguments = ["-openGame", "wordWheel"]
+        app.launch()
+        XCTAssertTrue(app.buttons["letter.center"].waitForExistence(timeout: 10))
+        XCTAssertEqual(answerCount(app), count)
+
+        // Finishing and starting a new wheel from the result keeps the Big size.
+        app.buttons["finishWheel"].tap()
+        app.buttons["Finish and Reveal Answers"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["seeAnswers"].waitForExistence(timeout: 3))
+        app.buttons["seeAnswers"].tap()
+        XCTAssertTrue(app.buttons["newWheel"].waitForExistence(timeout: 3))
+        app.buttons["newWheel"].tap()
+        let fresh = NSPredicate { _, _ in self.answerCount(app) != count && self.answerCount(app) >= 70 }
+        XCTAssertEqual(XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: fresh, object: nil)], timeout: 10),
+                       .completed, "the next wheel should be Big too, has \(answerCount(app))")
+    }
+
     func testResumesWhereItLeftOff() {
         var app = launch()
         spell("train", in: app)

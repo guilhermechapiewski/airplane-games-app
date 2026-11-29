@@ -93,8 +93,15 @@ struct WordWheelView: View {
                 .presentationDetents([.medium, .large])
         }
         .gameChrome(.wordWheel, rules: Self.rules,
-                    stats: [StatsVariant(key: nil, title: "Wheels", showsScore: true)],
-                    newGame: [NewGameOption(title: "New Wheel", systemImage: "plus.circle") { model.newGame() }],
+                    stats: WordWheel.Size.allCases.map {
+                        StatsVariant(key: WordWheelModel.statsVariant($0), title: $0 == .big ? "Big Wheels" : "Regular Wheels",
+                                     showsScore: true)
+                    },
+                    newGame: WordWheel.Size.allCases.map { size in
+                        NewGameOption(title: size.title, systemImage: size == .big ? "circle.hexagongrid" : "circle") {
+                            model.newGame(size)
+                        }
+                    },
                     onActiveChange: model.setActive,
                     freshStart: { model.newGame() })
         .task {
@@ -267,6 +274,10 @@ struct WordWheelView: View {
                 "Climb from Starter to Good, Great, Amazing and Genius.",
                 "Reaching Great wins the wheel.",
                 "Tap Finish (the flag) to end a wheel and see the words you missed.",
+            ]),
+            .init(title: "Big wheels", symbol: "circle.hexagongrid", points: [
+                "Want more words? Choose Big Wheel from New Game in the menu: same rules, about twice as many words to find.",
+                "New Wheel keeps the size you're playing, and Statistics keeps Regular and Big wheels apart.",
             ]),
             .init(title: "Hint", symbol: "lightbulb", points: [
                 "Tap the light bulb for a clue to a word you haven't found: its length and first letter.",
