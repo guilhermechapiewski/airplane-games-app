@@ -130,7 +130,9 @@ a:hover { text-decoration-thickness: 2px; }
 
 .hero-shot { display: flex; justify-content: center; align-self: end; max-height: 430px; overflow: hidden; }
 .hero-shot img {
-  display: block; width: min(300px, 78vw);
+  /* Keep the screenshot's proportions: a flex item would otherwise stretch to the
+     capped container height. The container crops the bottom instead. */
+  display: block; width: min(300px, 78vw); height: auto; flex: none; align-self: flex-start;
   border-radius: 28px 28px 0 0;
 }
 
